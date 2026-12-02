@@ -92,6 +92,8 @@ mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle var(--r),#0000
 .inner{border:1.5px solid var(--line);display:flex;flex-direction:column;flex:1;background:var(--card)}
 .pic{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--powder)}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
+img.def{filter:brightness(.97) saturate(.94)}
+:root[data-theme=dark] img.def{filter:brightness(.88) saturate(.9)}
 .tile{background-color:#f5f9ff;background-image:radial-gradient(circle at 50% 100%,transparent 11px,var(--cobalt) 11.5px 13px,transparent 13.5px),radial-gradient(circle at 50% 100%,transparent 4px,color-mix(in srgb,var(--cobalt) 55%,transparent) 4.5px 6px,transparent 6.5px);background-size:28px 16px;display:grid;place-items:center}
 :root[data-theme=dark] .tile{background-color:#e9f0ff}
 .tile svg{width:44%;height:auto;filter:drop-shadow(0 4px 0 #fff)}
@@ -304,6 +306,8 @@ const IDB={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open('s
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000)}
 const photoOf=r=>photoURL[r.id]||r.ph||null;
 const icon=c=>`<svg viewBox="0 0 100 100"><use href="#${ICON[c]||'scallop'}"/></svg>`;
+const POS=['8% 30%','30% 60%','50% 45%','70% 35%','92% 55%','20% 85%','62% 85%','85% 20%','40% 15%'];
+const defImg=(r,alt='')=>{let h=0;for(const ch of String(r.id))h=(h*31+ch.charCodeAt(0))>>>0;return `<img class="def" src="img/default.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="object-position:${POS[h%POS.length]}">`};
 
 async function load(){
   const res=await fetch('recipes.json');
@@ -354,7 +358,7 @@ function renderChips(){
 function stamp(r,i){
   const ph=photoOf(r),m=r.m,f=favs.includes(r.id);
   return `<div class="sw" style="animation-delay:${Math.min(i,20)*22}ms"><article class="stamp" data-id="${esc(r.id)}" tabindex="0" role="link" aria-label="${esc(r.t)}"><div class="inner">
-    <div class="pic${ph?'':' tile'}">${ph?`<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">`:icon(r.c)}
+    <div class="pic">${ph?`<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">`:defImg(r)}
       <button class="fav${f?' on':''}" data-fav="${esc(r.id)}" type="button" aria-pressed="${f}" aria-label="${f?'Remove from':'Add to'} favourites"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
       ${m?`<span class="val">${m.kcal}<small>KCAL</small></span>`:''}</div>
     <div class="cap"><h3>${esc(r.t)}</h3>
@@ -471,7 +475,7 @@ function openRecipe(id){
      <button class="iconbtn" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
      <span class="t">${esc(r.t)}</span>
      <button class="iconbtn" id="favb" type="button" aria-pressed="${f}" aria-label="${f?'Remove from':'Add to'} favourites"><svg viewBox="0 0 24 24" fill="${f?'#d9577a':'none'}" stroke="${f?'#d9577a':'currentColor'}" stroke-width="2.2"><use href="#heart"/></svg></button></div>
-   <div class="hero${ph?'':' tile'}">${ph?`<img src="${esc(ph)}" alt="${esc(r.t)}">`:icon(r.c)}</div>
+   <div class="hero">${ph?`<img src="${esc(ph)}" alt="${esc(r.t)}">`:defImg(r,'Fresh vegetables, lentils and beans')}</div>
    <div class="rbody">
      <h2>${esc(r.t)}</h2>
      <div class="chipsline"><span class="dot ${r.d}" aria-hidden="true"></span>${DIET[r.d]} · ${esc(CATNAME[r.c]||'')}${r.fl?' <span class="warn">Some steps missing in the original</span>':''}</div>
