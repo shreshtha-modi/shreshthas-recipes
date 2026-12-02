@@ -11,7 +11,18 @@ A static recipe website with ingredients, method and macros for each recipe.
 
 Open that link on your phone and use **Add to Home Screen** to keep it like an app.
 
-## Adding recipes to the website
+## Letting anyone add recipes (Supabase)
+
+Visitors without GitHub can send recipes, which appear for everyone after you approve them.
+
+1. Create a free project at supabase.com.
+2. In the project open **SQL Editor → New query**, paste everything from `supabase-setup.sql`, and click **Run**.
+3. Open **Project Settings → API Keys** (or **Connect**), copy the **Project URL** and the **publishable** (or `anon` `public`) key, and paste them into `site-config.js`. Never use the `secret` / `service_role` key.
+4. Push the change to GitHub.
+
+To approve a recipe: Supabase → **Table Editor → recipes**, tick **approved** on its row, and save. Delete a row to remove a recipe.
+
+## Adding recipes yourself (GitHub)
 
 On the site, open **Add**, then **Save recipes to the website (site owner)**, and connect a GitHub fine-grained token that has **Contents: Read and write** on this repository. The steps are shown on that page. After that, every recipe you add (with its photo) is saved into `my-recipes.json` and `img/mine/` in this repo, and appears on the site for everyone about a minute later. Connect once on each phone or computer you add recipes from.
 

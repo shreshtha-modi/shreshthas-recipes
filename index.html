@@ -113,6 +113,8 @@ img.def{filter:brightness(.97) saturate(.94)}
 @keyframes pop{35%{transform:scale(1.3)}70%{transform:scale(.92)}}
 .bow{position:absolute;right:-6px;bottom:-10px;width:46px;z-index:3;pointer-events:none;animation:pop .45s}
 .miss{font-size:12px;font-weight:800;color:var(--berry)}
+.mode{border-radius:14px;padding:10px 14px;margin:10px 0 16px;font-size:15px}.mode.off{background:color-mix(in srgb,var(--berry) 12%,transparent);border:2px solid color-mix(in srgb,var(--berry) 45%,transparent)}.mode.on{background:color-mix(in srgb,var(--leaf) 14%,transparent);border:2px solid color-mix(in srgb,var(--leaf) 50%,transparent)}.mode a{font-weight:800}
+.yours.wait{background:color-mix(in srgb,var(--berry) 18%,transparent);color:var(--berry)}
 .yours{background:var(--butter);color:#1f2b4d;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
 details.gh summary{cursor:pointer;font-weight:800;color:var(--cobalt);min-height:44px;display:flex;align-items:center}
 details.gh ol{padding-left:1.2em;margin:6px 0 12px}details.gh li{margin:4px 0}
@@ -266,6 +268,7 @@ form.add textarea{min-height:140px;resize:vertical}
   <symbol id="bowx" viewBox="0 0 60 50"><path d="M30 22 C16 4 2 8 6 20 C9 30 22 28 30 22Z M30 22 C44 4 58 8 54 20 C51 30 38 28 30 22Z" fill="#f6df86" stroke="#c99a12" stroke-width="2"/><path d="M28 24 L18 46 L24 42 L27 48 L30 26 M32 24 L42 46 L36 42 L33 48 L30 26" fill="#f6df86" stroke="#c99a12" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="22" r="5" fill="#f2c933" stroke="#c99a12" stroke-width="2"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
 </svg>
+<script src="site-config.js"></script>
 <script src="macro.js"></script>
 <script>
 {
@@ -273,7 +276,7 @@ const CATS=[['all','All'],['breakfast','Breakfast'],['mains','Curries, dals & sa
 const CATNAME=Object.fromEntries(CATS), DIET={veg:'Veg',egg:'Egg',nonveg:'Non-veg'}, ICON={breakfast:'slice',mains:'scallop',rice:'conch',soups:'scallop',snacks:'lemon',condiments:'lemon',desserts:'slice',drinks:'slice'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let BASE=[],MINE=[],SHARED=[],ALL=[],favs=[],photoURL={},view='recipes',cat='all',diet='all',flt=new Set(),sort='book',q='',lastList=[];
+let BASE=[],MINE=[],SHARED=[],COMM=[],ALL=[],favs=[],photoURL={},view='recipes',cat='all',diet='all',flt=new Set(),sort='book',q='',lastList=[];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* GitHub: recipes added by the site owner are saved into the repo (my-recipes.json + img/mine/) so everyone sees them */
@@ -295,6 +298,18 @@ const GH={key:'sfr-gh',
  async loadShared(){if(this.on()){try{return(await this.readList()).list}catch(e){}}
   try{const r=await fetch('my-recipes.json',{cache:'no-store'});if(r.ok){const j=await r.json();return Array.isArray(j)?j:[]}}catch(e){}return[]},
  async connect(token,owner,repo){LS.set(this.key,{token,owner,repo});try{const j=await this.api('');if(j.permissions&&j.permissions.push===false)throw Object.assign(new Error('read-only'),{status:403});await this.readList();return true}catch(e){LS.set(this.key,null);throw e}}};
+
+/* Supabase: recipes added by anyone; shown after Shreshtha approves them */
+const SB={cfg(){const c=window.SFR_SUPABASE||{};return c.url&&c.key?{url:String(c.url).replace(/\/+$/,''),key:c.key}:null},
+ on(){return!!this.cfg()},
+ h(extra={}){const c=this.cfg();const h={apikey:c.key,...extra};if(!/^sb_/.test(c.key))h.Authorization='Bearer '+c.key;return h},
+ async list(){if(!this.on())return[];try{const c=this.cfg();const r=await fetch(c.url+'/rest/v1/recipes?select=*&approved=eq.true&order=created_at.desc',{headers:this.h(),cache:'no-store'});if(!r.ok)return[];const rows=await r.json();
+   return(Array.isArray(rows)?rows:[]).map(x=>({id:String(x.id),t:String(x.title||''),c:x.section,d:x.diet,serv:x.serves||1,ing:x.ingredients||'',meth:x.method||'',m:x.kcal!=null?{kcal:x.kcal,p:x.protein||0,c:x.carbs||0,f:x.fat||0,from:'mine'}:null,by:x.added_by||'',photo:x.photo_path&&/^[\w.\/-]+$/.test(x.photo_path)?c.url+'/storage/v1/object/public/recipe-photos/'+x.photo_path:null,added:String(x.created_at||'').slice(0,10)}))}catch(e){return[]}},
+ async submit(rec,blob,by){const c=this.cfg();let photo_path=null;
+  if(blob){const path=rec.id+'.jpg';const r=await fetch(c.url+'/storage/v1/object/recipe-photos/'+path,{method:'POST',headers:this.h({'Content-Type':'image/jpeg'}),body:blob});if(r.ok)photo_path=path}
+  const r=await fetch(c.url+'/rest/v1/recipes',{method:'POST',headers:this.h({'Content-Type':'application/json',Prefer:'return=minimal'}),
+   body:JSON.stringify({id:rec.id,title:rec.t,section:rec.c,diet:rec.d,serves:rec.serv,ingredients:rec.ing,method:rec.meth,kcal:rec.m?.kcal??null,protein:rec.m?.p??null,carbs:rec.m?.c??null,fat:rec.m?.f??null,photo_path,added_by:by||null})});
+  if(!r.ok){const e=new Error('Supabase '+r.status);e.status=r.status;throw e}}};
 
 /* photos live in IndexedDB so they survive reloads on this phone/computer */
 const IDB={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open('sfr',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null)}catch(e){res(null)}})},
@@ -320,13 +335,15 @@ async function load(){
   for(const r of BASE){d.innerHTML=r.h;r.text=(r.t+' '+d.textContent).toLowerCase();r.tl=r.t.toLowerCase()}
   favs=LS.get('sfr-favs',[]); MINE=LS.get('sfr-mine',[]); badge();
   await IDB.open(); const ph=await IDB.all(); for(const k in ph){try{photoURL[k]=URL.createObjectURL(ph[k])}catch(e){}}
-  SHARED=await GH.loadShared();
+  [SHARED,COMM]=await Promise.all([GH.loadShared(),SB.list()]);
   rebuild(); route();
 }
 function rebuild(){
   const prep=(m,site)=>({...m,mine:true,site,ph:site&&/^img\/mine\/[\w.-]+$/.test(m.ph||'')?m.ph:undefined,text:(m.t+' '+(m.ing||'')+' '+(m.meth||'')).toLowerCase(),tl:String(m.t).toLowerCase()});
   const ok=x=>x&&x.id&&x.t;
-  ALL=SHARED.filter(ok).map(m=>prep(m,true)).concat(MINE.filter(m=>ok(m)&&!SHARED.some(x=>x.id===m.id)).map(m=>prep(m,false))).concat(BASE);
+  const comm=COMM.filter(ok).filter(m=>!SHARED.some(x=>x.id===m.id)).map(m=>({...m,comm:true,ph:m.photo||undefined,text:(m.t+' '+m.ing+' '+m.meth+' '+m.by).toLowerCase(),tl:m.t.toLowerCase()}));
+  const seen=new Set(SHARED.map(x=>x.id).concat(COMM.map(x=>x.id)));
+  ALL=SHARED.filter(ok).map(m=>prep(m,true)).concat(comm).concat(MINE.filter(m=>ok(m)&&!seen.has(m.id)).map(m=>prep(m,false))).concat(BASE);
 }
 function badge(){const n=$('#favn');n.hidden=!favs.length;n.textContent=favs.length}
 function saveFavs(){LS.set('sfr-favs',favs);badge()}
@@ -362,7 +379,7 @@ function stamp(r,i){
       <button class="fav${f?' on':''}" data-fav="${esc(r.id)}" type="button" aria-pressed="${f}" aria-label="${f?'Remove from':'Add to'} favourites"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
       ${m?`<span class="val">${m.kcal}<small>KCAL</small></span>`:''}</div>
     <div class="cap"><h3>${esc(r.t)}</h3>
-      <div class="sub"><span class="dot ${r.d}" aria-hidden="true"></span>${DIET[r.d]} · ${esc(CATNAME[r.c]||'')}${r.mine?'<span class="yours">Yours</span>':''}</div>
+      <div class="sub"><span class="dot ${r.d}" aria-hidden="true"></span>${DIET[r.d]} · ${esc(CATNAME[r.c]||'')}${r.pending?'<span class="yours wait">Awaiting approval</span>':r.mine?'<span class="yours">Yours</span>':r.comm?'<span class="yours">New</span>':''}</div>
       ${r.fl?'<span class="miss">Some steps missing</span>':''}
       <div class="mac">${m?`P ${m.p}g · C ${m.c}g · F ${m.f}g`:'Macros: not enough info'}</div>
     </div></div></article>${f?`<svg class="bow" viewBox="0 0 60 50" aria-hidden="true"><use href="#bowx"/></svg>`:''}</div>`;
@@ -391,7 +408,7 @@ function renderFavs(){
    <div class="acts"><button class="btn lemon" id="backup" type="button">Save backup file</button><label class="btn">Restore from file<input type="file" id="restore" accept="application/json,.json" hidden></label></div></div>`;
 }
 function ghPanel(){
-  const c=GH.get(),g=GH.guess(),local=MINE.filter(m=>!SHARED.some(x=>x.id===m.id)).length;
+  const c=GH.get(),g=GH.guess(),local=MINE.filter(m=>!m.pending&&!SHARED.some(x=>x.id===m.id)).length;
   if(GH.on())return `<div class="panel"><p class="ok">Saving to the website</p><p class="note">New recipes are saved to <b>${esc(c.owner)}/${esc(c.repo)}</b> on GitHub and appear on the site for everyone about a minute later.</p>
     <div class="acts">${local?`<button class="btn lemon" id="pushLocal" type="button">Put ${local} recipe${local>1?'s':''} from this device on the website</button>`:''}<button class="btn" id="ghoff" type="button">Disconnect this device</button></div></div>`;
   return `<div class="panel"><details class="gh"><summary>Save recipes to the website (site owner)</summary>
@@ -410,32 +427,45 @@ function bindGh(){
     catch(e){$('#ghmsg').textContent=e.status===401?'That token wasn’t accepted — check you copied all of it.':e.status===404?'Repository not found — check the username and repository name, and that the token has access to it.':e.status===403?'This token can’t write to the repo — set Contents to “Read and write”.':'Couldn’t reach GitHub — check your connection and try again.'}};
   const off=$('#ghoff'); if(off)off.onclick=()=>{LS.set(GH.key,null);toast('Disconnected');renderAdd()};
   const pl=$('#pushLocal'); if(pl)pl.onclick=async()=>{pl.disabled=true;pl.textContent='Uploading…';
-    const local=MINE.filter(m=>!SHARED.some(x=>x.id===m.id));
+    const local=MINE.filter(m=>!m.pending&&!SHARED.some(x=>x.id===m.id));
     try{for(const m of local){const rec={...m};const blob=photoURL[m.id]?await (await fetch(photoURL[m.id])).blob():null;if(blob){await GH.putFile('img/mine/'+m.id+'.jpg',blob,'Photo for '+m.t);rec.ph='img/mine/'+m.id+'.jpg'}
       SHARED=await GH.writeList(l=>{const i=l.findIndex(x=>x.id===rec.id);if(i>=0)l[i]=rec;else l.push(rec);return l},'Add recipe: '+rec.t)}
       MINE=MINE.filter(m=>!SHARED.some(x=>x.id===m.id));LS.set('sfr-mine',MINE);rebuild();toast('Now on the website');renderAdd()}
     catch(e){toast('Couldn’t reach GitHub — try again');pl.disabled=false;renderAdd()}};
 }
-async function saveRecipe(rec,file,editing){
+async function saveRecipe(rec,file,editing,by){
   const blob=file?await setPhoto(rec.id,file):null;
+  if(!GH.on()&&SB.on()&&!editing){
+    toast('Sending your recipe…');
+    try{await SB.submit(rec,blob,by);
+      rec.pending=true;MINE.push(rec);LS.set('sfr-mine',MINE);rebuild();toast('Sent! It appears for everyone once it’s approved');return rec.id}
+    catch(e){toast('Couldn’t send it — saved on this device instead')}
+  }
   const prev=ALL.find(x=>x.id===rec.id);
   if(GH.on()){
     toast('Saving to the website…');
     try{
       if(blob){await GH.putFile('img/mine/'+rec.id+'.jpg',blob,'Photo for '+rec.t);rec.ph='img/mine/'+rec.id+'.jpg'}else if(prev&&prev.ph)rec.ph=prev.ph;
       SHARED=await GH.writeList(l=>{const i=l.findIndex(x=>x.id===rec.id);if(i>=0)l[i]=rec;else l.push(rec);return l},(editing?'Update':'Add')+' recipe: '+rec.t);
-      MINE=MINE.filter(x=>x.id!==rec.id);LS.set('sfr-mine',MINE);rebuild();toast('Saved — on the website for everyone in about a minute');return}
+      MINE=MINE.filter(x=>x.id!==rec.id);LS.set('sfr-mine',MINE);rebuild();toast('Saved — on the website for everyone in about a minute');return rec.id}
     catch(e){toast(e.status===401?'GitHub token expired — saved on this device for now':'Couldn’t reach GitHub — saved on this device for now')}
   }
   const i=MINE.findIndex(x=>x.id===rec.id); if(i>=0)MINE[i]=rec;else MINE.push(rec);
   if(!LS.set('sfr-mine',MINE))toast('This browser’s storage is full');
-  rebuild(); if(!GH.on())toast(editing?'Saved on this device':'Saved on this device — see “Save recipes to the website” to share it');
+  rebuild(); if(!GH.on()&&!SB.on())toast(editing?'Saved on this device':'Saved on this device only');
+  return rec.id;
 }
 function renderAdd(e={}){
   const edit=!!e.id;
+  const conn=GH.on(), comm=!conn&&SB.on()&&!edit;
+  const modeTxt=conn?'<b>Saving to the website.</b> Everyone will see this recipe about a minute after you save.'
+    :comm?'<b>Your recipe will be shared with everyone</b> once Shreshtha approves it. Until then you’ll see it here with an “Awaiting approval” tag.'
+    :'<b>Only saved on this device.</b> Other phones, computers and accounts won’t see it.'+(SB.on()?'':' <a href="#" id="openGh">Connect GitHub</a> to put recipes on the website.');
   $('#main').innerHTML=`<div class="panel"><h2>${edit?'Edit recipe':'Add a recipe'}</h2>
+   <div class="mode ${conn||comm?'on':'off'}">${modeTxt}</div>
    <form class="add" id="addf">
-    <label>Name<input name="t" required maxlength="120" value="${esc(e.t||'')}" autocomplete="off"></label>
+    <label>Recipe name<input name="t" required maxlength="120" value="${esc(e.t||'')}" autocomplete="off"></label>
+    ${comm?`<label>Your name (optional)<input name="by" maxlength="60" autocomplete="name" value="${esc(LS.get('sfr-by',''))}"></label>`:''}
     <div class="two"><label>Section<select name="c">${CATS.slice(1).map(([k,n])=>`<option value="${k}"${e.c===k?' selected':''}>${n}</option>`).join('')}</select></label>
      <label>Type<select name="d">${Object.entries(DIET).map(([k,n])=>`<option value="${k}"${e.d===k?' selected':''}>${n}</option>`).join('')}</select></label>
      <label>Serves<input name="serv" type="number" inputmode="numeric" min="1" max="40" value="${esc(e.serv||2)}"></label></div>
@@ -444,21 +474,23 @@ function renderAdd(e={}){
     <div class="two"><label>kcal / serving<input name="kcal" type="number" inputmode="numeric" min="0" value="${esc(e.m?.kcal??'')}"></label><label>Protein g<input name="p" type="number" inputmode="numeric" min="0" value="${esc(e.m?.p??'')}"></label><label>Carbs g<input name="cb" type="number" inputmode="numeric" min="0" value="${esc(e.m?.c??'')}"></label><label>Fat g<input name="f" type="number" inputmode="numeric" min="0" value="${esc(e.m?.f??'')}"></label></div>
     <p class="note" id="gn">Leave macros empty and tap “Guess macros” to estimate them from the ingredients.</p>
     <label>Photo (optional)<input name="photo" type="file" accept="image/*"></label>
-    <div class="acts"><button class="btn lemon" type="button" id="guess">Guess macros</button><button class="btn solid" type="submit" id="savebtn">${edit?'Save changes':'Save recipe'}</button>${edit?`<a class="btn" href="#r-${esc(e.id)}">Cancel</a>`:''}</div>
-   </form></div>${ghPanel()}`;
+    <div class="acts"><button class="btn lemon" type="button" id="guess">Guess macros</button><button class="btn solid" type="submit" id="savebtn">${conn?(edit?'Save changes to website':'Save to website'):comm?'Send recipe':(edit?'Save changes on this device':'Save on this device')}</button>${edit?`<a class="btn" href="#r-${esc(e.id)}">Cancel</a>`:''}</div>
+   </form></div>${SB.on()&&!conn?`<details class="gh panel ownerbox"><summary>Are you Shreshtha? Add recipes without approval</summary>${ghPanel().replace(/^<div class="panel"><details class="gh"><summary>[^<]*<\/summary>/,'').replace(/<\/details><\/div>$/,'')}</details>`:ghPanel()}`;
   bindGh();
+  const og=$('#openGh'); if(og)og.onclick=ev=>{ev.preventDefault();const d=$('details.gh');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#ghf [name=tok]')?.focus(),400)};
   const f=$('#addf');
   $('#guess').onclick=()=>{const est=Macro.estimate(f.ing.value.split('\n').map(s=>s.trim()).filter(Boolean),f.c.value,'serves '+(f.serv.value||1));
     if(!est){$('#gn').textContent='Couldn’t read enough amounts — try lines like “200g paneer” or “1 cup rice”.';return}
     f.kcal.value=est.kcal;f.p.value=est.p;f.cb.value=est.c;f.f.value=est.f;$('#gn').textContent=`Rough guess for ${est.serv} serving${est.serv>1?'s':''} — change it if you know better.`};
   f.onsubmit=async ev=>{ev.preventDefault();
     const num=v=>v===''?null:Math.max(0,Math.round(+v)),kc=num(f.kcal.value);
-    const id=e.id||'my-'+Date.now().toString(36);
+    const id=e.id||((!GH.on()&&SB.on())?'sb-':'my-')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const rec={id,t:f.t.value.trim().slice(0,120),c:f.c.value,d:f.d.value,serv:num(f.serv.value)||1,ing:f.ing.value.slice(0,6000),meth:f.meth.value.slice(0,12000),m:kc!=null?{kcal:kc,p:num(f.p.value)??0,c:num(f.cb.value)??0,f:num(f.f.value)??0,from:'mine'}:null,added:e.added||new Date().toISOString().slice(0,10)};
     if(!rec.t)return;
     const b=$('#savebtn');b.disabled=true;b.textContent='Saving…';
-    await saveRecipe(rec,f.photo.files[0],edit);
-    location.hash='r-'+id};
+    const by=f.by?f.by.value.trim().slice(0,60):''; if(f.by)LS.set('sfr-by',by);
+    const nid=await saveRecipe(rec,f.photo.files[0],edit,by);
+    location.hash='r-'+(nid||id)};
 }
 async function shrink(file){const b=await createImageBitmap(file),W=Math.min(1000,b.width),H=Math.round(b.height*W/b.width),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(b,0,0,W,H);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 async function setPhoto(id,file){try{const blob=await shrink(file);await IDB.put(id,blob);if(photoURL[id])URL.revokeObjectURL(photoURL[id]);photoURL[id]=URL.createObjectURL(blob);return blob}catch(e){toast('That photo couldn’t be added');return null}}
@@ -468,9 +500,9 @@ function openRecipe(id){
   const r=ALL.find(x=>x.id===id); if(!r)return;
   const L=lastList.length&&lastList.some(x=>x.id===id)?lastList:ALL, i=L.findIndex(x=>x.id===id), prev=L[i-1], next=L[i+1];
   const ph=photoOf(r),m=r.m,f=favs.includes(r.id),pct=(v,mx)=>Math.min(100,Math.round((v||0)/mx*100));
-  const body=r.mine?`<h4>Ingredients</h4><ul>${r.ing.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h4>Method</h4><ol>${r.meth.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s.replace(/^\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:r.h;
+  const body=(r.mine||r.comm)?`<h4>Ingredients</h4><ul>${r.ing.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h4>Method</h4><ol>${r.meth.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s.replace(/^\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:r.h;
   const basis=!m?'':m.from==='published'?'As published with the recipe.':m.from==='mine'?'Your numbers.':m.from==='earlier'?'Estimate from your earlier recipe list.':`Estimated from the listed ingredients for ${m.serv} serving${m.serv>1?'s':''}${m.assumed?' (serving count guessed)':''} — a ballpark.`;
-  const src=r.mine?(r.site?'Added by you · on the website.':'Added by you · saved on this device only.'):r.s==='blog'?`From <a href="${esc(r.u)}" target="_blank" rel="noopener">Nourish With SIM</a>`:r.s==='shots'?'From your saved screenshots.':'From your recipe list.';
+  const src=r.comm?(r.by?'Added by '+esc(r.by)+'.':'Added by a visitor.'):r.pending?'Sent for approval — only you can see it until Shreshtha approves it.':r.mine?(r.site?'Added by you · on the website.':'Added by you · saved on this device only.'):r.s==='blog'?`From <a href="${esc(r.u)}" target="_blank" rel="noopener">Nourish With SIM</a>`:r.s==='shots'?'From your saved screenshots.':'From your recipe list.';
   $('#paper').innerHTML=`<div class="sbar" id="sbar">
      <button class="iconbtn" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
      <span class="t">${esc(r.t)}</span>
@@ -490,7 +522,7 @@ function openRecipe(id){
        <label class="btn">${photoURL[r.id]?'Change photo':'Add photo'}<input type="file" accept="image/*" id="phin" hidden></label>
        ${photoURL[r.id]&&!r.mine?'<button class="btn" id="phreset" type="button">Use original photo</button>':''}
        <button class="btn" id="copyr" type="button">Copy recipe</button>
-       ${r.mine?`<a class="btn lemon" href="#edit-${esc(r.id)}">Edit</a><button class="btn" id="delr" type="button">Delete</button>`:''}
+       ${r.mine&&!r.pending?`<a class="btn lemon" href="#edit-${esc(r.id)}">Edit</a>`:''}${r.mine?`<button class="btn" id="delr" type="button">${r.pending?'Remove from this device':'Delete'}</button>`:''}
      </div>
      <p class="from">${src}</p>
    </div>
