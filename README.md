@@ -11,8 +11,14 @@ A static recipe website with ingredients, method and macros for each recipe.
 
 Open that link on your phone and use **Add to Home Screen** to keep it like an app.
 
+## Adding recipes to the website
+
+On the site, open **Add**, then **Save recipes to the website (site owner)**, and connect a GitHub fine-grained token that has **Contents: Read and write** on this repository. The steps are shown on that page. After that, every recipe you add (with its photo) is saved into `my-recipes.json` and `img/mine/` in this repo, and appears on the site for everyone about a minute later. Connect once on each phone or computer you add recipes from.
+
+Because the site now commits to the repo itself, run `git pull` before you push changes from your computer.
+
 ## Good to know
 
-- Favourites, recipes you add, ticked-off ingredients and photos you choose are saved in the browser on that device. Use **Favourites → Save backup file** to move them to another phone or computer, then **Restore from file** there.
+- Favourites, ticked-off ingredients, recipes added without connecting GitHub, and photos you choose are saved in the browser on that device. Use **Favourites → Save backup file** to move them to another phone or computer, then **Restore from file** there.
 - Opening `index.html` straight from your computer won't load the recipes, because browsers block it. Use GitHub Pages, or run `python3 -m http.server` in this folder and open `http://localhost:8000`.
 - Macros are per serving. Some come from the recipe's own published nutrition. The rest are estimates from the listed ingredients, so treat those as a ballpark.

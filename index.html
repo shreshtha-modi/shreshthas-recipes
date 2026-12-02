@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2747a0">
 <title>Shreshtha's Favourite Recipes</title>
+<script>try{if(localStorage.getItem('sfr-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
@@ -14,12 +15,12 @@
    PICTURE: wavy butter-yellow stripes with cobalt watercolour shells and lemons; a luggage-label title; each recipe is a perforated stamp whose value is its kcal.
    COLOUR and TYPE: white and cream, butter yellow, cobalt ink, powder blue, lemon accent; DM Serif Display titles, Caveat handwriting for small notes, Nunito Sans for reading.
    LAYOUT: phone-first — header, sticky search, chip row, two-column stamp grid, bottom tab bar; recipes open as a sheet with ingredients you can tick off. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fffdf6,#121c38);--card:light-dark(#ffffff,#1b2850);--cream:light-dark(#fff6d9,#25335d);
 --butter:light-dark(#f6df86,#d9bf5c);--lemon:light-dark(#f2c933,#f6d75a);--cobalt:light-dark(#2747a0,#9db8ff);--cobalt2:light-dark(#1d3684,#c9d7ff);
 --powder:light-dark(#dbe9fb,#223567);--ink:light-dark(#1f2b4d,#eef2ff);--soft:light-dark(#5b6788,#b5c0de);--line:light-dark(#d9e2f2,#2c3c6c);
 --leaf:light-dark(#6f9f68,#9fd096);--berry:light-dark(#d9577a,#ff8fae);--egg:light-dark(#e2a72e,#ffd16b);--meat:light-dark(#c4574f,#ff9b8f);
---safe-b:env(safe-area-inset-bottom,0px)}
+--safe-b:env(safe-area-inset-bottom,0px);--oncob:light-dark(#ffffff,#121c38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -33,8 +34,11 @@ a{color:var(--cobalt)}
 .hand{font-family:Caveat,cursive;font-weight:600}
 /* header */
 .top{position:relative;overflow:hidden;background:#fff;border-bottom:4px solid var(--cobalt)}
-:root[data-theme=dark] .top,.dark-top{background:#0f1830}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:#0f1830}}
+:root[data-theme=dark] .top{background:#0f1830}
+.theme{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:2px solid var(--cobalt);background:var(--card);color:var(--cobalt);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(31,43,77,.18);transition:transform .3s}
+.theme:active{transform:rotate(30deg) scale(.92)}
+.theme svg{width:22px;height:22px}
+.theme .sun{display:none}:root[data-theme=dark] .theme .sun{display:block}:root[data-theme=dark] .theme .moon{display:none}
 .top svg.stripes{position:absolute;inset:0;width:100%;height:100%}
 .top .in{position:relative;max-width:1180px;margin:0 auto;padding:30px max(4vw,16px) 30px;display:flex;align-items:center;justify-content:center;min-height:230px}
 .label{position:relative;background:var(--card);border:3px solid var(--cobalt);border-radius:999px;padding:22px clamp(26px,6vw,64px);text-align:center;box-shadow:0 0 0 7px var(--card),0 0 0 9px var(--cobalt),0 14px 30px -12px rgba(31,43,77,.45);animation:drop .8s cubic-bezier(.2,.9,.3,1.2) both}
@@ -48,7 +52,7 @@ a{color:var(--cobalt)}
 /* desktop nav */
 .nav{display:none;gap:8px;justify-content:center;padding:14px 16px 0}
 .nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid var(--cobalt);background:var(--card);text-decoration:none;font-weight:800;color:var(--cobalt)}
-.nav a.on{background:var(--cobalt);color:#fff}
+.nav a.on{background:var(--cobalt);color:var(--oncob)}
 .nav svg,.tabbar svg{width:20px;height:20px}
 /* search + chips */
 .bar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -58,7 +62,7 @@ a{color:var(--cobalt)}
 .search input{flex:1;border:0;background:transparent;font-size:16px;min-height:42px;outline:none}
 .iconbtn{min-width:44px;min-height:44px;border-radius:999px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--cobalt)}
 .iconbtn svg{width:22px;height:22px}
-.fbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--cobalt);color:#fff;border-radius:999px;padding:0 14px;min-height:40px;font-weight:800;cursor:pointer}
+.fbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--cobalt);color:var(--oncob);border-radius:999px;padding:0 14px;min-height:40px;font-weight:800;cursor:pointer}
 .fbtn b{background:var(--lemon);color:var(--cobalt2);border-radius:999px;padding:0 7px;font-size:13px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
@@ -70,7 +74,7 @@ a{color:var(--cobalt)}
 .filters.open{display:flex}
 .seg{display:inline-flex;border:2px solid var(--cobalt);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:var(--card);padding:6px 14px;min-height:40px;cursor:pointer;font-weight:700;color:var(--cobalt)}
-.seg button.on{background:var(--cobalt);color:#fff}
+.seg button.on{background:var(--cobalt);color:var(--oncob)}
 .tog{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:40px}
 .tog input{width:20px;height:20px;accent-color:var(--cobalt)}
 .filters select{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;min-height:40px}
@@ -107,6 +111,10 @@ mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle var(--r),#0000
 @keyframes pop{35%{transform:scale(1.3)}70%{transform:scale(.92)}}
 .bow{position:absolute;right:-6px;bottom:-10px;width:46px;z-index:3;pointer-events:none;animation:pop .45s}
 .miss{font-size:12px;font-weight:800;color:var(--berry)}
+.yours{background:var(--butter);color:#1f2b4d;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
+details.gh summary{cursor:pointer;font-weight:800;color:var(--cobalt);min-height:44px;display:flex;align-items:center}
+details.gh ol{padding-left:1.2em;margin:6px 0 12px}details.gh li{margin:4px 0}
+.ok{color:var(--leaf);font-weight:800}
 .empty{text-align:center;padding:50px 10px;color:var(--soft)}
 .empty svg{width:110px;display:block;margin:0 auto 6px}
 .empty p{font-family:Caveat;font-size:26px;margin:0}
@@ -154,7 +162,7 @@ mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle var(--r),#0000
 .rtext a{word-break:break-word}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid var(--cobalt);background:var(--card);color:var(--cobalt);font-weight:800;cursor:pointer;text-decoration:none}
-.btn.solid{background:var(--cobalt);color:#fff}
+.btn.solid{background:var(--cobalt);color:var(--oncob)}
 .btn.lemon{background:var(--butter);border-color:var(--lemon);color:#1f2b4d}
 .btn svg{width:18px;height:18px}
 .from{font-size:13px;color:var(--soft);margin-top:22px}
@@ -187,16 +195,20 @@ form.add textarea{min-height:140px;resize:vertical}
 .tabbar a.on{color:var(--cobalt)}
 .tabbar a.on::before{content:"";position:absolute;top:-3px;left:30%;right:30%;height:4px;border-radius:0 0 6px 6px;background:var(--lemon)}
 .tabbar .n{position:absolute;top:8px;left:calc(50% + 6px);background:var(--berry);color:#fff;border-radius:999px;font-size:10px;padding:0 5px;line-height:16px}
-.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,30px);opacity:0;background:var(--cobalt);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,30px);opacity:0;background:var(--cobalt);color:var(--oncob);padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .loading{text-align:center;padding:40px;font-family:Caveat;font-size:26px;color:var(--soft)}
 @media(min-width:900px){.nav{display:flex}.tabbar{display:none}body{padding-bottom:30px}.toast{bottom:30px}}
-@media(max-width:600px){.top .in{min-height:170px;padding:22px 14px}.label{padding:14px 20px!important;box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--cobalt),0 10px 24px -12px rgba(31,43,77,.45)}.label h1{font-size:29px}.label p{font-size:18px}.shell{width:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.cap h3{font-size:16px}.stamp{padding:7px;--r:4px}.macros{grid-template-columns:1fr;justify-items:center}.bars{width:100%}.label{padding:16px 22px}}
+@media(max-width:600px){.top .in{min-height:170px;padding:22px 58px 22px 14px}.label{padding:14px 20px!important;box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--cobalt),0 10px 24px -12px rgba(31,43,77,.45)}.label h1{font-size:29px}.label p{font-size:18px}.shell{width:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.cap h3{font-size:16px}.stamp{padding:7px;--r:4px}.macros{grid-template-columns:1fr;justify-items:center}.bars{width:100%}.label{padding:16px 22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
+  <button class="theme" id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  </button>
   <svg class="stripes" preserveAspectRatio="none" viewBox="0 0 1200 260" aria-hidden="true">
     <defs><path id="wv" d="M0 -20 C 10 30 -10 70 0 120 S 10 210 0 280" fill="none" stroke-width="22" stroke-linecap="round"/></defs>
     <g stroke="#f6df86" opacity=".9"><use href="#wv" x="20"/><use href="#wv" x="80" opacity=".8"/><use href="#wv" x="140"/><use href="#wv" x="200" opacity=".85"/><use href="#wv" x="260"/><use href="#wv" x="320" opacity=".8"/><use href="#wv" x="380"/><use href="#wv" x="440" opacity=".9"/><use href="#wv" x="500"/><use href="#wv" x="560" opacity=".8"/><use href="#wv" x="620"/><use href="#wv" x="680" opacity=".85"/><use href="#wv" x="740"/><use href="#wv" x="800" opacity=".8"/><use href="#wv" x="860"/><use href="#wv" x="920" opacity=".9"/><use href="#wv" x="980"/><use href="#wv" x="1040" opacity=".8"/><use href="#wv" x="1100"/><use href="#wv" x="1160" opacity=".85"/></g>
@@ -259,8 +271,28 @@ const CATS=[['all','All'],['breakfast','Breakfast'],['mains','Curries, dals & sa
 const CATNAME=Object.fromEntries(CATS), DIET={veg:'Veg',egg:'Egg',nonveg:'Non-veg'}, ICON={breakfast:'slice',mains:'scallop',rice:'conch',soups:'scallop',snacks:'lemon',condiments:'lemon',desserts:'slice',drinks:'slice'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let BASE=[],MINE=[],ALL=[],favs=[],photoURL={},view='recipes',cat='all',diet='all',flt=new Set(),sort='book',q='',lastList=[];
+let BASE=[],MINE=[],SHARED=[],ALL=[],favs=[],photoURL={},view='recipes',cat='all',diet='all',flt=new Set(),sort='book',q='',lastList=[];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* GitHub: recipes added by the site owner are saved into the repo (my-recipes.json + img/mine/) so everyone sees them */
+const GH={key:'sfr-gh',
+ get(){return LS.get(this.key,null)},
+ guess(){const h=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!h)return{owner:'',repo:''};const seg=location.pathname.split('/').filter(Boolean)[0];return{owner:h[1],repo:seg&&!/\.html?$/i.test(seg)?seg:h[1]+'.github.io'}},
+ on(){const c=this.get();return!!(c&&c.token&&c.owner&&c.repo)},
+ async api(path,opt={}){const c=this.get();if(!c)throw new Error('not connected');
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`,{method:opt.method||'GET',cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token,...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()},
+ enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},
+ dec(b64){const s=atob(String(b64||'').replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)},
+ async readList(){try{const j=await this.api('/contents/my-recipes.json');const v=JSON.parse(this.dec(j.content)||'[]');return{list:Array.isArray(v)?v:[],sha:j.sha}}catch(e){if(e.status===404)return{list:[],sha:null};throw e}},
+ async writeList(mutate,msg){for(let k=0;k<3;k++){const{list,sha}=await this.readList();const next=mutate(list.slice());
+  try{await this.api('/contents/my-recipes.json',{method:'PUT',body:{message:msg,content:this.enc(JSON.stringify(next,null,1)),...(sha?{sha}:{})}});return next}catch(e){if((e.status!==409&&e.status!==422)||k===2)throw e}}},
+ async putFile(path,blob,msg){const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});let sha;try{sha=(await this.api('/contents/'+path)).sha}catch(e){}
+  await this.api('/contents/'+path,{method:'PUT',body:{message:msg,content:b64,...(sha?{sha}:{})}})},
+ async delFile(path,msg){try{const j=await this.api('/contents/'+path);await this.api('/contents/'+path,{method:'DELETE',body:{message:msg,sha:j.sha}})}catch(e){}},
+ async loadShared(){if(this.on()){try{return(await this.readList()).list}catch(e){}}
+  try{const r=await fetch('my-recipes.json',{cache:'no-store'});if(r.ok){const j=await r.json();return Array.isArray(j)?j:[]}}catch(e){}return[]},
+ async connect(token,owner,repo){LS.set(this.key,{token,owner,repo});try{const j=await this.api('');if(j.permissions&&j.permissions.push===false)throw Object.assign(new Error('read-only'),{status:403});await this.readList();return true}catch(e){LS.set(this.key,null);throw e}}};
 
 /* photos live in IndexedDB so they survive reloads on this phone/computer */
 const IDB={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open('sfr',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>res(null)}catch(e){res(null)}})},
@@ -284,10 +316,13 @@ async function load(){
   for(const r of BASE){d.innerHTML=r.h;r.text=(r.t+' '+d.textContent).toLowerCase();r.tl=r.t.toLowerCase()}
   favs=LS.get('sfr-favs',[]); MINE=LS.get('sfr-mine',[]); badge();
   await IDB.open(); const ph=await IDB.all(); for(const k in ph){try{photoURL[k]=URL.createObjectURL(ph[k])}catch(e){}}
+  SHARED=await GH.loadShared();
   rebuild(); route();
 }
 function rebuild(){
-  ALL=BASE.concat(MINE.map(m=>({...m,mine:true,text:(m.t+' '+m.ing+' '+m.meth).toLowerCase(),tl:m.t.toLowerCase()})));
+  const prep=(m,site)=>({...m,mine:true,site,ph:site&&/^img\/mine\/[\w.-]+$/.test(m.ph||'')?m.ph:undefined,text:(m.t+' '+(m.ing||'')+' '+(m.meth||'')).toLowerCase(),tl:String(m.t).toLowerCase()});
+  const ok=x=>x&&x.id&&x.t;
+  ALL=SHARED.filter(ok).map(m=>prep(m,true)).concat(MINE.filter(m=>ok(m)&&!SHARED.some(x=>x.id===m.id)).map(m=>prep(m,false))).concat(BASE);
 }
 function badge(){const n=$('#favn');n.hidden=!favs.length;n.textContent=favs.length}
 function saveFavs(){LS.set('sfr-favs',favs);badge()}
@@ -323,7 +358,7 @@ function stamp(r,i){
       <button class="fav${f?' on':''}" data-fav="${esc(r.id)}" type="button" aria-pressed="${f}" aria-label="${f?'Remove from':'Add to'} favourites"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></button>
       ${m?`<span class="val">${m.kcal}<small>KCAL</small></span>`:''}</div>
     <div class="cap"><h3>${esc(r.t)}</h3>
-      <div class="sub"><span class="dot ${r.d}" aria-hidden="true"></span>${DIET[r.d]} · ${esc(CATNAME[r.c]||'')}</div>
+      <div class="sub"><span class="dot ${r.d}" aria-hidden="true"></span>${DIET[r.d]} · ${esc(CATNAME[r.c]||'')}${r.mine?'<span class="yours">Yours</span>':''}</div>
       ${r.fl?'<span class="miss">Some steps missing</span>':''}
       <div class="mac">${m?`P ${m.p}g · C ${m.c}g · F ${m.f}g`:'Macros: not enough info'}</div>
     </div></div></article>${f?`<svg class="bow" viewBox="0 0 60 50" aria-hidden="true"><use href="#bowx"/></svg>`:''}</div>`;
@@ -351,6 +386,47 @@ function renderFavs(){
    <div class="panel"><h2 style="font-size:24px">Back up</h2><p class="note">Favourites, your own recipes and photos are saved in this browser. Save a backup file to move them to another phone or computer.</p>
    <div class="acts"><button class="btn lemon" id="backup" type="button">Save backup file</button><label class="btn">Restore from file<input type="file" id="restore" accept="application/json,.json" hidden></label></div></div>`;
 }
+function ghPanel(){
+  const c=GH.get(),g=GH.guess(),local=MINE.filter(m=>!SHARED.some(x=>x.id===m.id)).length;
+  if(GH.on())return `<div class="panel"><p class="ok">Saving to the website</p><p class="note">New recipes are saved to <b>${esc(c.owner)}/${esc(c.repo)}</b> on GitHub and appear on the site for everyone about a minute later.</p>
+    <div class="acts">${local?`<button class="btn lemon" id="pushLocal" type="button">Put ${local} recipe${local>1?'s':''} from this device on the website</button>`:''}<button class="btn" id="ghoff" type="button">Disconnect this device</button></div></div>`;
+  return `<div class="panel"><details class="gh"><summary>Save recipes to the website (site owner)</summary>
+    <p class="note">Without this, recipes you add stay on this device only. Connect your GitHub repository once on each phone or computer you add recipes from.</p>
+    <ol class="note"><li>On github.com: profile picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+    <li>Name it “recipes”, choose an expiry, and under <b>Repository access</b> pick <b>Only select repositories</b> → your recipes repo.</li>
+    <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
+    <li>Generate, copy the token and paste it below. It’s kept only in this browser.</li></ol>
+    <form class="add" id="ghf"><label>GitHub token<input name="tok" type="password" autocomplete="off" spellcheck="false" required></label>
+    <div class="two"><label>GitHub username<input name="o" value="${esc(c?.owner||g.owner)}" required autocapitalize="off" spellcheck="false"></label><label>Repository name<input name="r" value="${esc(c?.repo||g.repo)}" required autocapitalize="off" spellcheck="false"></label></div>
+    <div class="acts"><button class="btn solid" type="submit">Connect</button></div><p class="note" id="ghmsg"></p></form></details></div>`;
+}
+function bindGh(){
+  const f=$('#ghf'); if(f)f.onsubmit=async ev=>{ev.preventDefault();$('#ghmsg').textContent='Checking…';
+    try{await GH.connect(f.tok.value.trim(),f.o.value.trim(),f.r.value.trim());SHARED=await GH.loadShared();rebuild();toast('Connected to GitHub');renderAdd()}
+    catch(e){$('#ghmsg').textContent=e.status===401?'That token wasn’t accepted — check you copied all of it.':e.status===404?'Repository not found — check the username and repository name, and that the token has access to it.':e.status===403?'This token can’t write to the repo — set Contents to “Read and write”.':'Couldn’t reach GitHub — check your connection and try again.'}};
+  const off=$('#ghoff'); if(off)off.onclick=()=>{LS.set(GH.key,null);toast('Disconnected');renderAdd()};
+  const pl=$('#pushLocal'); if(pl)pl.onclick=async()=>{pl.disabled=true;pl.textContent='Uploading…';
+    const local=MINE.filter(m=>!SHARED.some(x=>x.id===m.id));
+    try{for(const m of local){const rec={...m};const blob=photoURL[m.id]?await (await fetch(photoURL[m.id])).blob():null;if(blob){await GH.putFile('img/mine/'+m.id+'.jpg',blob,'Photo for '+m.t);rec.ph='img/mine/'+m.id+'.jpg'}
+      SHARED=await GH.writeList(l=>{const i=l.findIndex(x=>x.id===rec.id);if(i>=0)l[i]=rec;else l.push(rec);return l},'Add recipe: '+rec.t)}
+      MINE=MINE.filter(m=>!SHARED.some(x=>x.id===m.id));LS.set('sfr-mine',MINE);rebuild();toast('Now on the website');renderAdd()}
+    catch(e){toast('Couldn’t reach GitHub — try again');pl.disabled=false;renderAdd()}};
+}
+async function saveRecipe(rec,file,editing){
+  const blob=file?await setPhoto(rec.id,file):null;
+  const prev=ALL.find(x=>x.id===rec.id);
+  if(GH.on()){
+    toast('Saving to the website…');
+    try{
+      if(blob){await GH.putFile('img/mine/'+rec.id+'.jpg',blob,'Photo for '+rec.t);rec.ph='img/mine/'+rec.id+'.jpg'}else if(prev&&prev.ph)rec.ph=prev.ph;
+      SHARED=await GH.writeList(l=>{const i=l.findIndex(x=>x.id===rec.id);if(i>=0)l[i]=rec;else l.push(rec);return l},(editing?'Update':'Add')+' recipe: '+rec.t);
+      MINE=MINE.filter(x=>x.id!==rec.id);LS.set('sfr-mine',MINE);rebuild();toast('Saved — on the website for everyone in about a minute');return}
+    catch(e){toast(e.status===401?'GitHub token expired — saved on this device for now':'Couldn’t reach GitHub — saved on this device for now')}
+  }
+  const i=MINE.findIndex(x=>x.id===rec.id); if(i>=0)MINE[i]=rec;else MINE.push(rec);
+  if(!LS.set('sfr-mine',MINE))toast('This browser’s storage is full');
+  rebuild(); if(!GH.on())toast(editing?'Saved on this device':'Saved on this device — see “Save recipes to the website” to share it');
+}
 function renderAdd(e={}){
   const edit=!!e.id;
   $('#main').innerHTML=`<div class="panel"><h2>${edit?'Edit recipe':'Add a recipe'}</h2>
@@ -364,8 +440,9 @@ function renderAdd(e={}){
     <div class="two"><label>kcal / serving<input name="kcal" type="number" inputmode="numeric" min="0" value="${esc(e.m?.kcal??'')}"></label><label>Protein g<input name="p" type="number" inputmode="numeric" min="0" value="${esc(e.m?.p??'')}"></label><label>Carbs g<input name="cb" type="number" inputmode="numeric" min="0" value="${esc(e.m?.c??'')}"></label><label>Fat g<input name="f" type="number" inputmode="numeric" min="0" value="${esc(e.m?.f??'')}"></label></div>
     <p class="note" id="gn">Leave macros empty and tap “Guess macros” to estimate them from the ingredients.</p>
     <label>Photo (optional)<input name="photo" type="file" accept="image/*"></label>
-    <div class="acts"><button class="btn lemon" type="button" id="guess">Guess macros</button><button class="btn solid" type="submit">${edit?'Save changes':'Save recipe'}</button>${edit?`<a class="btn" href="#r-${esc(e.id)}">Cancel</a>`:''}</div>
-   </form></div>`;
+    <div class="acts"><button class="btn lemon" type="button" id="guess">Guess macros</button><button class="btn solid" type="submit" id="savebtn">${edit?'Save changes':'Save recipe'}</button>${edit?`<a class="btn" href="#r-${esc(e.id)}">Cancel</a>`:''}</div>
+   </form></div>${ghPanel()}`;
+  bindGh();
   const f=$('#addf');
   $('#guess').onclick=()=>{const est=Macro.estimate(f.ing.value.split('\n').map(s=>s.trim()).filter(Boolean),f.c.value,'serves '+(f.serv.value||1));
     if(!est){$('#gn').textContent='Couldn’t read enough amounts — try lines like “200g paneer” or “1 cup rice”.';return}
@@ -373,15 +450,14 @@ function renderAdd(e={}){
   f.onsubmit=async ev=>{ev.preventDefault();
     const num=v=>v===''?null:Math.max(0,Math.round(+v)),kc=num(f.kcal.value);
     const id=e.id||'my-'+Date.now().toString(36);
-    const rec={id,t:f.t.value.trim().slice(0,120),c:f.c.value,d:f.d.value,serv:num(f.serv.value)||1,ing:f.ing.value.slice(0,6000),meth:f.meth.value.slice(0,12000),m:kc!=null?{kcal:kc,p:num(f.p.value)??0,c:num(f.cb.value)??0,f:num(f.f.value)??0,from:'mine'}:null};
+    const rec={id,t:f.t.value.trim().slice(0,120),c:f.c.value,d:f.d.value,serv:num(f.serv.value)||1,ing:f.ing.value.slice(0,6000),meth:f.meth.value.slice(0,12000),m:kc!=null?{kcal:kc,p:num(f.p.value)??0,c:num(f.cb.value)??0,f:num(f.f.value)??0,from:'mine'}:null,added:e.added||new Date().toISOString().slice(0,10)};
     if(!rec.t)return;
-    const file=f.photo.files[0]; if(file)await setPhoto(id,file);
-    const i=MINE.findIndex(x=>x.id===id); if(i>=0)MINE[i]=rec;else MINE.push(rec);
-    if(!LS.set('sfr-mine',MINE))toast('Storage is full — recipe kept until you close the page');
-    rebuild();toast(edit?'Saved':'Recipe added');location.hash='r-'+id};
+    const b=$('#savebtn');b.disabled=true;b.textContent='Saving…';
+    await saveRecipe(rec,f.photo.files[0],edit);
+    location.hash='r-'+id};
 }
 async function shrink(file){const b=await createImageBitmap(file),W=Math.min(1000,b.width),H=Math.round(b.height*W/b.width),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(b,0,0,W,H);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
-async function setPhoto(id,file){try{const blob=await shrink(file);await IDB.put(id,blob);if(photoURL[id])URL.revokeObjectURL(photoURL[id]);photoURL[id]=URL.createObjectURL(blob);return true}catch(e){toast('That photo couldn’t be added');return false}}
+async function setPhoto(id,file){try{const blob=await shrink(file);await IDB.put(id,blob);if(photoURL[id])URL.revokeObjectURL(photoURL[id]);photoURL[id]=URL.createObjectURL(blob);return blob}catch(e){toast('That photo couldn’t be added');return null}}
 
 /* ---------- recipe sheet ---------- */
 function openRecipe(id){
@@ -390,7 +466,7 @@ function openRecipe(id){
   const ph=photoOf(r),m=r.m,f=favs.includes(r.id),pct=(v,mx)=>Math.min(100,Math.round((v||0)/mx*100));
   const body=r.mine?`<h4>Ingredients</h4><ul>${r.ing.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h4>Method</h4><ol>${r.meth.split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s.replace(/^\d+[.)]\s*/,''))}</li>`).join('')}</ol>`:r.h;
   const basis=!m?'':m.from==='published'?'As published with the recipe.':m.from==='mine'?'Your numbers.':m.from==='earlier'?'Estimate from your earlier recipe list.':`Estimated from the listed ingredients for ${m.serv} serving${m.serv>1?'s':''}${m.assumed?' (serving count guessed)':''} — a ballpark.`;
-  const src=r.mine?'Added by you.':r.s==='blog'?`From <a href="${esc(r.u)}" target="_blank" rel="noopener">Nourish With SIM</a>`:r.s==='shots'?'From your saved screenshots.':'From your recipe list.';
+  const src=r.mine?(r.site?'Added by you · on the website.':'Added by you · saved on this device only.'):r.s==='blog'?`From <a href="${esc(r.u)}" target="_blank" rel="noopener">Nourish With SIM</a>`:r.s==='shots'?'From your saved screenshots.':'From your recipe list.';
   $('#paper').innerHTML=`<div class="sbar" id="sbar">
      <button class="iconbtn" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
      <span class="t">${esc(r.t)}</span>
@@ -425,6 +501,8 @@ function openRecipe(id){
   $('#phin').onchange=async ev=>{if(await setPhoto(r.id,ev.target.files[0])){toast('Photo saved');openRecipe(r.id)}};
   const pr=$('#phreset'); if(pr)pr.onclick=async()=>{await IDB.del(r.id);URL.revokeObjectURL(photoURL[r.id]);delete photoURL[r.id];openRecipe(r.id)};
   const dl=$('#delr'); if(dl)dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent='Tap again to delete';dl.classList.add('solid');return}
+    if(r.site){if(!GH.on()){toast('Connect GitHub on the Add page to delete website recipes');return}
+      dl.textContent='Deleting…';try{SHARED=await GH.writeList(l=>l.filter(x=>x.id!==r.id),'Delete recipe: '+r.t);if(r.ph)GH.delFile(r.ph,'Delete photo for '+r.t)}catch(e){toast('Couldn’t reach GitHub — try again');return}}
     MINE=MINE.filter(x=>x.id!==r.id);favs=favs.filter(x=>x!==r.id);LS.set('sfr-mine',MINE);saveFavs();await IDB.del(r.id);rebuild();toast('Deleted');closeRecipe()};
   const ticked=LS.get('sfr-tick-'+r.id,[]);
   pp.querySelectorAll('#rtext ul li').forEach((li,k)=>{if(ticked.includes(k))li.classList.add('done');li.onclick=e=>{if(e.target.closest('a'))return;li.classList.toggle('done');const t=[...pp.querySelectorAll('#rtext ul li')].map((x,j)=>x.classList.contains('done')?j:-1).filter(j=>j>=0);LS.set('sfr-tick-'+r.id,t)}});
@@ -443,7 +521,7 @@ function render(){
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('r-')){if(!$('#main .grid,#main .idx,#main .panel'))render();openRecipe(h.slice(2));return}
-  if(h.startsWith('edit-')){closeRecipe();view='add';render();const r=MINE.find(x=>x.id===h.slice(5));if(r)renderAdd(r);return}
+  if(h.startsWith('edit-')){closeRecipe();view='add';render();const r=ALL.find(x=>x.mine&&x.id===h.slice(5));if(r)renderAdd(r);return}
   closeRecipe();
   view=['index','favourites','add'].includes(h)?h:'recipes';
   if(view==='add')$('#main').innerHTML='';
@@ -479,6 +557,11 @@ $('#paper').addEventListener('click',e=>{const a=e.target.closest('[data-sec]');
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeRecipe()});
 document.addEventListener('keydown',e=>{if(!$('#sheet').classList.contains('open')){if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}return}
   if(e.key==='Escape')closeRecipe();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const a=$(e.key==='ArrowRight'?'.pn a.nx':'.pn a:not(.nx)');if(a)location.hash=a.getAttribute('href')}});
+function applyTheme(t){const d=t==='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
+  const b=$('#theme');b.setAttribute('aria-pressed',d);b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');
+  document.querySelector('meta[name=theme-color]').content=d?'#0f1830':'#2747a0'}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('sfr-theme',t)}catch(e){}toast(t==='dark'?'Dark mode':'Light mode')};
 load().catch(()=>{$('#main').innerHTML=empty('The recipes couldn’t load. If you opened the file directly, put it on GitHub Pages or a local server first.')});
 }
 </script>
